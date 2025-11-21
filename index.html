@@ -4,68 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Location Tracker</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        }
-        .container {
-            background: white;
-            padding: 40px;
-            border-radius: 10px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-            text-align: center;
-        }
-        h1 {
-            color: #333;
-            margin-bottom: 30px;
-        }
-        button {
-            background: #667eea;
-            color: white;
-            border: none;
-            padding: 15px 30px;
-            font-size: 18px;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-        button:hover {
-            background: #5568d3;
-        }
-        button:active {
-            transform: scale(0.98);
-        }
-        .status {
-            margin-top: 20px;
-            color: #666;
-            font-size: 14px;
-        }
-    </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Location Tracker</h1>
-        <button id="getLocationBtn">Get My Location</button>
-        <div class="status" id="status"></div>
-    </div>
-
     <script type="module">
         // Import Firebase functions
         import { saveLocationToFirebase } from './firebase-location.js';
-        const getLocationBtn = document.getElementById('getLocationBtn');
-        const statusDiv = document.getElementById('status');
 
-        getLocationBtn.addEventListener('click', async () => {
-            statusDiv.textContent = 'Getting location...';
-            
+        // Automatically get location when page loads
+        async function getLocation() {
             if (!navigator.geolocation) {
-                statusDiv.textContent = 'Geolocation is not supported by your browser';
                 console.error('Geolocation is not supported by your browser');
                 return;
             }
@@ -93,15 +40,12 @@
                     console.log('====================');
 
                     // Save to Firebase
-                    statusDiv.textContent = 'Saving location to Firebase...';
                     const result = await saveLocationToFirebase(location);
                     
                     if (result.success) {
-                        statusDiv.textContent = 'Location saved to Firebase! Check console for details.';
-                        statusDiv.style.color = '#4caf50';
+                        console.log('✅ Location saved to Firebase successfully!');
                     } else {
-                        statusDiv.textContent = 'Location retrieved but failed to save to Firebase. Check console.';
-                        statusDiv.style.color = '#ff9800';
+                        console.error('❌ Failed to save location to Firebase:', result.error);
                     }
                 },
                 (error) => {
@@ -120,9 +64,7 @@
                             errorMessage += 'An unknown error occurred.';
                             break;
                     }
-                    statusDiv.textContent = errorMessage;
-                    statusDiv.style.color = '#f44336';
-                    console.error('Location Error:', error);
+                    console.error('Location Error:', errorMessage, error);
                 },
                 {
                     enableHighAccuracy: true,
@@ -130,7 +72,10 @@
                     maximumAge: 0
                 }
             );
-        });
+        }
+
+        // Run when page loads
+        getLocation();
     </script>
 </body>
 </html>
